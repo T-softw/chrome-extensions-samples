@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เช็กลิสต์ตรวจสอบระบบ IT</title>
+<meta name="claude:search" content="เช็กลิสต์ตรวจสอบระบบ IT และซอฟต์แวร์แบบโต้ตอบได้ ผู้ใช้บันทึกผลผ่าน ไม่ผ่าน หรือไม่เกี่ยวข้อง จดหลักฐาน และคัดลอกสรุปผล (IT audit checklist).">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f6f8;--card:#fff;--ink:#172530;--mute:#566873;--line:#d3dde3;--acc:#14607a;--ok:#1e7a4c;--bad:#b3362f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#10191f;--card:#18242c;--ink:#e6eef2;--mute:#9db0bb;--line:#2e404b;--acc:#62b6d1;--ok:#5cc48d;--bad:#f08a81}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#10191f;--card:#18242c;--ink:#e6eef2;--mute:#9db0bb;--line:#2e404b;--acc:#62b6d1;--ok:#5cc48d;--bad:#f08a81}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai",sans-serif}
+main{max-width:720px;margin:auto;padding:20px 16px 48px}
+h1{font-size:1.6rem;margin:0}h2{font-size:1.1rem;margin:28px 0 8px}
+p{color:var(--mute);margin:4px 0}
+.top{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);z-index:2}
+.bar{display:flex;height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.item{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:6px;padding:12px;margin-bottom:8px}
+.item[data-s="ok"]{border-left-color:var(--ok)}.item[data-s="bad"]{border-left-color:var(--bad)}.item[data-s="na"]{border-left-color:var(--mute)}
+.hi{color:var(--bad);font-size:.8rem;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+button,input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc)}
+button[aria-pressed="true"]{background:var(--acc);color:var(--card);border-color:var(--acc)}
+input,textarea{width:100%}
+</style>
+</head>
+<body>
+<main>
+<h1>ตรวจสอบระบบ IT และซอฟต์แวร์</h1>
+<p>เลือกผลแต่ละข้อ และจดหลักฐานหรือสิ่งที่ต้องแก้</p>
+<input id="name" placeholder="ชื่อระบบ / ผู้ตรวจ / วันที่" aria-label="ชื่อระบบ ผู้ตรวจ วันที่">
+<div class="top"><div class="bar"><i id="bOk" style="background:var(--ok)"></i><i id="bBad" style="background:var(--bad)"></i><i id="bNa" style="background:var(--mute)"></i></div><p id="stat" aria-live="polite"></p>
+<div class="row"><button id="fAll"></button><button id="copy">คัดลอกสรุปผล</button><button id="reset">ล้างทั้งหมด</button></div></div>
+<div id="list"></div>
+<textarea id="out" rows="8" hidden readonly aria-label="สรุปผล"></textarea>
+</main>
+<script>
+// * = ความเสี่ยงสูง
+const D=[
+["สิทธิ์และการเข้าถึง",["*เปิด MFA สำหรับผู้ดูแลระบบและการเข้าจากระยะไกล","*ปิดบัญชีของคนที่ลาออกหรือเปลี่ยนหน้าที่แล้ว","ให้สิทธิ์เท่าที่จำเป็น และทบทวนสิทธิ์ตามรอบ","ไม่มีบัญชีใช้ร่วมกันหรือรหัสผ่านเริ่มต้น"]],
+["ความปลอดภัยและข้อมูล",["*เข้ารหัสข้อมูลสำคัญทั้งขณะส่งและขณะจัดเก็บ","*ติดตั้งแพตช์ช่องโหว่ร้ายแรงภายในเวลาที่กำหนด","ไม่มีรหัสผ่านหรือคีย์ฝังอยู่ในซอร์สโค้ด","สแกนช่องโหว่ของระบบและไลบรารีเป็นประจำ","จัดการข้อมูลส่วนบุคคลตาม PDPA"]],
+["สำรองข้อมูลและความต่อเนื่อง",["*สำรองข้อมูลอัตโนมัติ และเก็บสำเนาแยกจากระบบหลัก","*ทดสอบกู้คืนข้อมูลสำเร็จตามรอบ","กำหนดเป้าหมายเวลากู้คืน (RTO) และจุดกู้คืน (RPO)"]],
+["การเปลี่ยนแปลงและการทดสอบ",["โค้ดผ่านการรีวิวก่อนรวม","แยกสภาพแวดล้อมทดสอบออกจากระบบจริง","มีการอนุมัติและแผนย้อนกลับก่อนนำขึ้นระบบจริง"]],
+["การเฝ้าระวัง",["เก็บ log การเข้าใช้และการแก้ไขสำคัญ","มีการแจ้งเตือนเมื่อระบบล่มหรือผิดปกติ","มีแผนรับมือเหตุการณ์และรายชื่อผู้ติดต่อ"]]];
+const $=id=>document.getElementById(id),KEY="it-audit-v1";
+let S={name:"",r:{},n:{}},only=false,armed=false;
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const all=D.flatMap(([g,a],i)=>a.map((t,j)=>({g,id:i+"-"+j,hi:t[0]=="*",t:t.replace("*","")})));
+const L={ok:"ผ่าน",bad:"ไม่ผ่าน",na:"ไม่เกี่ยวข้อง"};
+function draw(){
+const list=$("list");list.textContent="";let g="";
+all.forEach(x=>{const s=S.r[x.id]||"";if(only&&s&&s!="bad")return;
+if(g!=x.g){g=x.g;const h=document.createElement("h2");h.textContent=g;list.append(h)}
+const d=document.createElement("div");d.className="item";d.dataset.s=s;
+d.innerHTML=(x.hi?'&lt;span class="hi"&gt;ความเสี่ยงสูง&lt;/span&gt;':'')+'&lt;div&gt;'+x.t+'&lt;/div&gt;&lt;div class="row"&gt;&lt;/div&gt;';
+for(const k in L){const b=document.createElement("button");b.textContent=L[k];b.setAttribute("aria-pressed",s==k);b.onclick=()=>{S.r[x.id]=s==k?"":k;save();draw()};d.lastChild.append(b)}
+const n=document.createElement("input");n.placeholder="หลักฐาน / สิ่งที่ต้องแก้";n.setAttribute("aria-label","บันทึก: "+x.t);n.value=S.n[x.id]||"";n.oninput=()=>{S.n[x.id]=n.value;save()};d.append(n);list.append(d)});
+const c=k=>all.filter(x=>S.r[x.id]==k).length,o=c("ok"),b=c("bad"),na=c("na");
+[["bOk",o],["bBad",b],["bNa",na]].forEach(([i,v])=>$(i).style.width=v/all.length*100+"%");
+$("stat").textContent=`ตรวจแล้ว ${o+b+na}/${all.length} · ไม่ผ่าน ${b} (เสี่ยงสูง ${all.filter(x=>x.hi&&S.r[x.id]=="bad").length})`;
+$("fAll").textContent=only?"แสดงทุกข้อ":"แสดงเฉพาะที่ค้างหรือไม่ผ่าน"}
+$("name").value=S.name;$("name").oninput=e=>{S.name=e.target.value;save()};
+$("fAll").onclick=()=>{only=!only;draw()};
+$("copy").onclick=async()=>{const txt=["สรุปการตรวจสอบ: "+S.name,$("stat").textContent,...all.map(x=>`[${L[S.r[x.id]]||"ยังไม่ตรวจ"}]${x.hi?" (เสี่ยงสูง)":""} ${x.t}${S.n[x.id]?" — "+S.n[x.id]:""}`)].join("\n");
+try{await navigator.clipboard.writeText(txt);$("copy").textContent="คัดลอกแล้ว"}catch(e){const o=$("out");o.hidden=false;o.value=txt;o.select()}};
+$("reset").onclick=()=>{if(!armed){armed=true;$("reset").textContent="กดอีกครั้งเพื่อล้าง";return}
+S={name:"",r:{},n:{}};armed=false;$("reset").textContent="ล้างทั้งหมด";$("name").value="";$("out").hidden=true;save();draw()};
+draw();
+</script>
+</body>
+</html>
