@@ -48,6 +48,9 @@ function onLoad() {
         );
         document.getElementById('email-info').innerText =
           profile_user_info.email;
+      })
+      .catch((error) => {
+        displayOutput(error.message);
       });
   }
 
@@ -106,16 +109,19 @@ function onLoad() {
         headers: {
           Authorization: 'Bearer ' + access_token
         }
-      }).then((response) => {
-        if (response.status == 401 && retry) {
-          retry = false;
-          chrome.identity
-            .removeCachedAuthToken({ token: access_token })
-            .then(getToken);
-        } else {
-          callback(null, response.status, response);
-        }
-      });
+      })
+        .then((response) => {
+          if (response.status == 401 && retry) {
+            retry = false;
+            chrome.identity
+              .removeCachedAuthToken({ token: access_token })
+              .then(getToken)
+              .catch((error) => callback(error.message));
+          } else {
+            callback(null, response.status, response);
+          }
+        })
+        .catch((error) => callback(error.message));
     }
   }
 
@@ -136,11 +142,18 @@ function onLoad() {
   function onUserInfoFetched(error, status, response) {
     if (!error && status == 200) {
       changeState(STATE_AUTHTOKEN_ACQUIRED);
-      response.json().then((user_info) => {
-        displayOutput(user_info);
-        populateUserInfo(user_info);
-      });
+      response
+        .json()
+        .then((user_info) => {
+          displayOutput(user_info);
+          populateUserInfo(user_info);
+        })
+        .catch((parseError) => {
+          displayOutput(parseError.message);
+          changeState(STATE_START);
+        });
     } else {
+      if (error) displayOutput(error);
       changeState(STATE_START);
     }
   }
@@ -197,19 +210,28 @@ function onLoad() {
     chrome.identity
       .getAuthToken({ interactive: false })
       .then((current_token) => {
-        // Remove the local cached token
-        chrome.identity.removeCachedAuthToken({ token: current_token.token });
-
-        // Make a request to revoke token in the server.
+        return chrome.identity
+          .removeCachedAuthToken({ token: current_token.token })
+          .then(() => current_token.token);
+      })
+      .then((token) => {
+        // Make a request to revoke the token on the server.
         // See https://developers.google.com/identity/protocols/oauth2/javascript-implicit-flow#tokenrevoke
-        fetch(
-          'https://oauth2.googleapis.com/revoke?token=' + current_token.token,
+        return fetch(
+          'https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(token),
           { method: 'POST' }
-        ).then(() => {
-          // Update the user interface accordingly
-          changeState(STATE_START);
-          displayOutput('Token revoked and removed from cache.');
-        });
+        );
+      })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error('Token revoke failed with status ' + response.status);
+        }
+        changeState(STATE_START);
+        displayOutput('Token revoked and removed from cache.');
+      })
+      .catch((error) => {
+        changeState(STATE_START);
+        displayOutput(error.message);
       });
   }
 }
