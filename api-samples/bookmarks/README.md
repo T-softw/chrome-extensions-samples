@@ -4,8 +4,8 @@ This sample demonstrates using the `chrome.bookmarks` API to search through, add
 
 ## Overview
 
-The full bookmark tree is displayed on the extension popup usin `chrome.bookmarks.getTree`.
-`chrome.bookmarks.create`is used to add 'https://www.google.com/' to the user's bookmarks. The `chrome.bookmarks.remove` and `chrome.bookmarks.search` APIs are used to find and delete any bookmarks that match 'https://www.google.com/'.
+The full bookmark tree is displayed in the extension popup using `chrome.bookmarks.getTree`.
+`chrome.bookmarks.create` is used to add 'https://www.google.com/' to the user's bookmarks. The `chrome.bookmarks.remove` and `chrome.bookmarks.search` APIs are used to find and delete any bookmarks that match 'https://www.google.com/'.
 
 ## Running this extension
 
