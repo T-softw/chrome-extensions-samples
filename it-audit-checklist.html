@@ -56,7 +56,7 @@ const list=$("list");list.textContent="";let g="";
 all.forEach(x=>{const s=S.r[x.id]||"";if(only&&s&&s!="bad")return;
 if(g!=x.g){g=x.g;const h=document.createElement("h2");h.textContent=g;list.append(h)}
 const d=document.createElement("div");d.className="item";d.dataset.s=s;
-d.innerHTML=(x.hi?'&lt;span class="hi"&gt;ความเสี่ยงสูง&lt;/span&gt;':'')+'&lt;div&gt;'+x.t+'&lt;/div&gt;&lt;div class="row"&gt;&lt;/div&gt;';
+d.innerHTML=(x.hi?'<span class="hi">ความเสี่ยงสูง</span>':'')+'<div>'+x.t+'</div><div class="row"></div>';
 for(const k in L){const b=document.createElement("button");b.textContent=L[k];b.setAttribute("aria-pressed",s==k);b.onclick=()=>{S.r[x.id]=s==k?"":k;save();draw()};d.lastChild.append(b)}
 const n=document.createElement("input");n.placeholder="หลักฐาน / สิ่งที่ต้องแก้";n.setAttribute("aria-label","บันทึก: "+x.t);n.value=S.n[x.id]||"";n.oninput=()=>{S.n[x.id]=n.value;save()};d.append(n);list.append(d)});
 const c=k=>all.filter(x=>S.r[x.id]==k).length,o=c("ok"),b=c("bad"),na=c("na");
